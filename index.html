@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi Digital - Kelas XI.5 & XI.7</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #9b59b6;
+            --light: #f5f5f5;
+            --dark: #333;
+            --gray: #95a5a6;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #2980b9);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .logo i {
+            font-size: 2.5rem;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            width: 100%;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #2980b9;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .status-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .status-option {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            opacity: 0.7;
+        }
+        .status-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+        .status-option.selected {
+            opacity: 1;
+            border-color: var(--primary);
+        }
+        .status-hadir { background: rgba(46, 204, 113, 0.1); color: var(--success); }
+        .status-izin { background: rgba(243, 156, 18, 0.1); color: var(--warning); }
+        .status-sakit { background: rgba(52, 152, 219, 0.1); color: var(--primary); }
+        .status-alpa { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
+        .status-dispen { background: rgba(155, 89, 182, 0.1); color: var(--info); }
+
+        .class-selector {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .class-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .class-option:hover {
+            border-color: var(--primary);
+        }
+        .class-option.selected {
+            border-color: var(--primary);
+            background: rgba(52, 152, 219, 0.08);
+        }
+
+        /* NIS Input Style */
+        .form-nis input {
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--danger); }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .status-options {
+                grid-template-columns: 1fr 1fr;
+            }
+            .class-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-message">Absensi berhasil!</span>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-clipboard-check"></i>
+                <h1>Absensi Siswa</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title">Form Absensi Mandiri</h2>
+
+            <div class="form-group form-nis">
+                <label for="input-nis">NIS (Nomor Induk Siswa)</label>
+                <input type="text" id="input-nis" placeholder="Contoh: 1234567890" maxlength="10" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="input-nama">Nama Lengkap (Opsional)</label>
+                <input type="text" id="input-nama" placeholder="Nama akan tercatat di spreadsheet">
+            </div>
+
+            <div class="form-group">
+                <label>Pilih Kelas Anda</label>
+                <div class="class-selector">
+                    <div class="class-option selected" data-kelas="XI.5">Kelas XI.5</div>
+                    <div class="class-option" data-kelas="XI.7">Kelas XI.7</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Status Kehadiran</label>
+                <div class="status-options">
+                    <div class="status-option status-hadir" data-status="Hadir">
+                        <i class="fas fa-check-circle"></i><br>✅ Hadir
+                    </div>
+                    <div class="status-option status-izin" data-status="Izin">
+                        <i class="fas fa-exclamation-circle"></i><br>🟡 Izin
+                    </div>
+                    <div class="status-option status-sakit" data-status="Sakit">
+                        <i class="fas fa-plus-circle"></i><br>🔵 Sakit
+                    </div>
+                    <div class="status-option status-alpa" data-status="Alpa">
+                        <i class="fas fa-times-circle"></i><br>🔴 Alpa
+                    </div>
+                    <div class="status-option status-dispen" data-status="Dispen">
+                        <i class="fas fa-file-alt"></i><br>🟠 Dispen
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="keterangan">Keterangan (Opsional)</label>
+                <textarea id="keterangan" rows="2" placeholder="Contoh: Sakit demam, Izin ke dokter, dll"></textarea>
+            </div>
+
+            <button class="btn btn-primary" id="submit-absensi" disabled>
+                <i class="fas fa-paper-plane"></i> Kirim Absensi
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            &copy; 2025 Sistem Absensi Digital – XI.5 & XI.7
+        </div>
+    </footer>
+
+    <script>
+        // 🔑 GANTI DENGAN URL WEB APP ANDA!
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzcbpB6eH2XNHV8M7VAD3dWRcT_4D_UCNrJskcEJREm5i1fKiR9hX_c0EiyqPs8ZVbo3A/exec";
+
+        let selectedClass = 'XI.5';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupClassSelection();
+            setupStatusSelection();
+            setupFormValidation();
+            setupSubmitButton();
+        });
+
+        function setupClassSelection() {
+            document.querySelectorAll('.class-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    document.querySelectorAll('.class-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    selectedClass = opt.getAttribute('data-kelas');
+                    validateForm();
+                });
+            });
+        }
+
+        function setupStatusSelection() {
+            document.querySelectorAll('.status-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    document.querySelectorAll('.status-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    validateForm();
+                });
+            });
+        }
+
+        function setupFormValidation() {
+            document.getElementById('input-nis').addEventListener('input', validateForm);
+        }
+
+        function validateForm() {
+            const nis = document.getElementById('input-nis').value.trim();
+            const statusSelected = !!document.querySelector('.status-option.selected');
+            const submitBtn = document.getElementById('submit-absensi');
+            const isValidNIS = nis.length === 10 && /^\d+$/.test(nis);
+            submitBtn.disabled = !(isValidNIS && statusSelected);
+        }
+
+        function setupSubmitButton() {
+            document.getElementById('submit-absensi').addEventListener('click', submitAbsensi);
+        }
+
+        async function submitAbsensi() {
+            const nis = document.getElementById('input-nis').value.trim();
+            const nama = document.getElementById('input-nama').value.trim() || "Nama tidak diisi";
+            const statusEl = document.querySelector('.status-option.selected');
+            const keterangan = document.getElementById('keterangan').value.trim();
+
+            if (!statusEl) return;
+
+            const status = statusEl.getAttribute('data-status');
+
+            const btn = document.getElementById('submit-absensi');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nis, nama, kelas: selectedClass, status, keterangan })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification(`✅ ${result.message}<br>NIS: ${nis}`, 'success');
+                    // Reset form
+                    document.getElementById('input-nis').value = '';
+                    document.getElementById('input-nama').value = '';
+                    document.getElementById('keterangan').value = '';
+                    document.querySelectorAll('.status-option').forEach(o => o.classList.remove('selected'));
+                    validateForm();
+                } else {
+                    showNotification(`❌ ${result.error}`, 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification('❌ Gagal mengirim. Periksa koneksi internet.', 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.getElementById('notification');
+            document.getElementById('notification-message').innerHTML = message;
+            notif.className = `notification ${type} show`;
+            setTimeout(() => notif.classList.remove('show'), 4000);
+        }
+    </script>
+</body>
+</html>
