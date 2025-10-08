@@ -3,391 +3,1455 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Absensi Digital - Kelas XI.5 & XI.7</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Kalkulator Ekonomi Lengkap</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        :root {
-            --primary: #3498db;
-            --success: #2ecc71;
-            --warning: #f39c12;
-            --danger: #e74c3c;
-            --info: #9b59b6;
-            --light: #f5f5f5;
-            --dark: #333;
-            --gray: #95a5a6;
-        }
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        /* CSS tetap sama seperti sebelumnya */
         body {
-            background-color: #f0f2f5;
-            color: var(--dark);
-            line-height: 1.6;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
         }
         .container {
-            max-width: 800px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 20px;
-        }
-        header {
-            background: linear-gradient(135deg, var(--primary), #2980b9);
-            color: white;
-            padding: 20px 0;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            border-radius: 0 0 10px 10px;
-            margin-bottom: 30px;
-            text-align: center;
-        }
-        .logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-        }
-        .logo i {
-            font-size: 2.5rem;
-        }
-        .logo h1 {
-            font-size: 1.8rem;
-            font-weight: 600;
         }
         .card {
-            background: white;
+            background-color: #fff;
             border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            padding: 25px;
-            margin-bottom: 25px;
-        }
-        .card-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
             margin-bottom: 20px;
-            text-align: center;
+        }
+        h1, h2, h3, h4 {
+            color: #2c3e50;
         }
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
-        label {
+        .form-group label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
+            margin-bottom: 5px;
+            font-weight: bold;
         }
-        input, select, textarea {
+        .form-group input, .form-group select {
             width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
             border-radius: 5px;
-            font-size: 1rem;
-            transition: border 0.3s;
         }
-        input:focus, select:focus, textarea:focus {
-            border-color: var(--primary);
-            outline: none;
-        }
-        .btn {
-            padding: 12px 20px;
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: #fff;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            justify-content: center;
-            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
         }
-        .btn-primary {
-            background: var(--primary);
-            color: white;
+        button:hover {
+            background-color: #2980b9;
         }
-        .btn-primary:hover:not(:disabled) {
-            background: #2980b9;
-        }
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        .status-options {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 12px;
-            margin-top: 10px;
-        }
-        .status-option {
-            padding: 12px;
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: 2px solid transparent;
-            opacity: 0.7;
-        }
-        .status-option:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
-        }
-        .status-option.selected {
-            opacity: 1;
-            border-color: var(--primary);
-        }
-        .status-hadir { background: rgba(46, 204, 113, 0.1); color: var(--success); }
-        .status-izin { background: rgba(243, 156, 18, 0.1); color: var(--warning); }
-        .status-sakit { background: rgba(52, 152, 219, 0.1); color: var(--primary); }
-        .status-alpa { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
-        .status-dispen { background: rgba(155, 89, 182, 0.1); color: var(--info); }
-
-        .class-selector {
-            display: flex;
-            gap: 15px;
-            margin-top: 10px;
-        }
-        .class-option {
-            flex: 1;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .class-option:hover {
-            border-color: var(--primary);
-        }
-        .class-option.selected {
-            border-color: var(--primary);
-            background: rgba(52, 152, 219, 0.08);
-        }
-
-        /* NIS Input Style */
-        .form-nis input {
-            font-size: 1.2rem;
-            text-align: center;
-            letter-spacing: 2px;
-            font-weight: bold;
-        }
-
-        /* Notification */
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 20px;
-            border-radius: 8px;
-            color: white;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transform: translateX(150%);
-            transition: transform 0.3s ease;
-            max-width: 300px;
-        }
-        .notification.show {
-            transform: translateX(0);
-        }
-        .notification.success { background: var(--success); }
-        .notification.error { background: var(--danger); }
-
-        footer {
-            text-align: center;
-            padding: 20px 0;
+        .chart-container {
+            position: relative;
+            height: 400px;
             margin-top: 20px;
-            color: var(--gray);
-            font-size: 0.9rem;
         }
-
-        @media (max-width: 600px) {
-            .status-options {
-                grid-template-columns: 1fr 1fr;
-            }
-            .class-selector {
-                flex-direction: column;
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f4fc;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+        .result h4 {
+            margin-top: 0;
+            color: #2980b9;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 10px 20px;
+            background-color: #ecf0f1;
+            cursor: pointer;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s;
+        }
+        .tab:hover {
+            background-color: #d6eaf8;
+        }
+        .tab.active {
+            background-color: #3498db;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .surplus-area {
+            fill: rgba(75, 192, 192, 0.2);
+            stroke-width: 0;
+        }
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
 <body>
-    <div class="notification" id="notification">
-        <i class="fas fa-check-circle"></i>
-        <span id="notification-message">Absensi berhasil!</span>
-    </div>
-
-    <header>
-        <div class="container">
-            <div class="logo">
-                <i class="fas fa-clipboard-check"></i>
-                <h1>Absensi Siswa</h1>
-            </div>
-        </div>
-    </header>
-
     <div class="container">
-        <div class="card">
-            <h2 class="card-title">Form Absensi Mandiri</h2>
-
-            <div class="form-group form-nis">
-                <label for="input-nis">NIS (Nomor Induk Siswa)</label>
-                <input type="text" id="input-nis" placeholder="Contoh: 1234567890" maxlength="10" autocomplete="off">
-            </div>
-
-            <div class="form-group">
-                <label for="input-nama">Nama Lengkap (Opsional)</label>
-                <input type="text" id="input-nama" placeholder="Nama akan tercatat di spreadsheet">
-            </div>
-
-            <div class="form-group">
-                <label>Pilih Kelas Anda</label>
-                <div class="class-selector">
-                    <div class="class-option selected" data-kelas="XI.5">Kelas XI.5</div>
-                    <div class="class-option" data-kelas="XI.7">Kelas XI.7</div>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Status Kehadiran</label>
-                <div class="status-options">
-                    <div class="status-option status-hadir" data-status="Hadir">
-                        <i class="fas fa-check-circle"></i><br>✅ Hadir
+        <h1>Kalkulator Ekonomi Lengkap</h1>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="openTab('tab1')">Permintaan & Penawaran</div>
+            <div class="tab" onclick="openTab('tab2')">Keseimbangan Pasar</div>
+            <div class="tab" onclick="openTab('tab3')">Elastisitas</div>
+            <div class="tab" onclick="openTab('tab4')">Elastisitas Permintaan</div>
+            <div class="tab" onclick="openTab('tab5')">Kebijakan Pemerintah</div>
+        </div>
+        
+        <!-- Tab 1: Permintaan dan Penawaran -->
+        <div id="tab1" class="tab-content active">
+            <div class="card">
+                <h2>Grafik Permintaan dan Penawaran</h2>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="quantity">Jumlah Barang (Q):</label>
+                            <input type="text" id="quantity" value="1, 2, 3, 4, 5">
+                        </div>
+                        <div class="form-group">
+                            <label for="demand">Harga Permintaan (P):</label>
+                            <input type="text" id="demand" value="30, 25, 20, 15, 10">
+                        </div>
+                        <div class="form-group">
+                            <label for="supply">Harga Penawaran (P):</label>
+                            <input type="text" id="supply" value="10, 15, 20, 25, 30">
+                        </div>
+                        <button onclick="updateChart()">Perbarui Grafik</button>
+                        <button onclick="hitungElastisitasTab1()">Hitung Elastisitas</button>
+                        <button onclick="hitungSurplusTab1()">Hitung Surplus</button>
                     </div>
-                    <div class="status-option status-izin" data-status="Izin">
-                        <i class="fas fa-exclamation-circle"></i><br>🟡 Izin
-                    </div>
-                    <div class="status-option status-sakit" data-status="Sakit">
-                        <i class="fas fa-plus-circle"></i><br>🔵 Sakit
-                    </div>
-                    <div class="status-option status-alpa" data-status="Alpa">
-                        <i class="fas fa-times-circle"></i><br>🔴 Alpa
-                    </div>
-                    <div class="status-option status-dispen" data-status="Dispen">
-                        <i class="fas fa-file-alt"></i><br>🟠 Dispen
+                    <div id="equilibrium-info">
+                        <!-- Hasil perhitungan akan muncul di sini -->
                     </div>
                 </div>
+                <div class="chart-container">
+                    <canvas id="demandSupplyChart"></canvas>
+                </div>
             </div>
-
-            <div class="form-group">
-                <label for="keterangan">Keterangan (Opsional)</label>
-                <textarea id="keterangan" rows="2" placeholder="Contoh: Sakit demam, Izin ke dokter, dll"></textarea>
+        </div>
+        
+        <!-- Tab 2: Keseimbangan Pasar -->
+        <div id="tab2" class="tab-content">
+            <div class="card">
+                <h2>Keseimbangan Pasar</h2>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="eq-demand">Fungsi Permintaan (Qd):</label>
+                            <input type="text" id="eq-demand" placeholder="Contoh: 150-5*P" value="50-2*P">
+                        </div>
+                        <div class="form-group">
+                            <label for="eq-supply">Fungsi Penawaran (Qs):</label>
+                            <input type="text" id="eq-supply" placeholder="Contoh: 10+3*P" value="-10+3*P">
+                        </div>
+                        <button onclick="drawEquilibriumChart()">Buat Kurva Keseimbangan</button>
+                        <button onclick="hitungElastisitasTab2()">Hitung Elastisitas</button>
+                        <button onclick="hitungSurplusTab2()">Hitung Surplus</button>
+                    </div>
+                    <div class="result" id="equilibrium-result">
+                        <!-- Hasil keseimbangan akan muncul di sini -->
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="equilibriumChart"></canvas>
+                </div>
             </div>
-
-            <button class="btn btn-primary" id="submit-absensi" disabled>
-                <i class="fas fa-paper-plane"></i> Kirim Absensi
-            </button>
+        </div>
+        
+        <!-- Tab 3: Elastisitas -->
+        <div id="tab3" class="tab-content">
+            <div class="card">
+                <h2>Kurva Elastisitas Permintaan</h2>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="demand-price1">Harga Awal (P1):</label>
+                            <input type="number" id="demand-price1" placeholder="Contoh: 20000" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="demand-price2">Harga Akhir (P2):</label>
+                            <input type="number" id="demand-price2" placeholder="Contoh: 25000" value="12">
+                        </div>
+                        <div class="form-group">
+                            <label for="demand-qty1">Jumlah Awal (Q1):</label>
+                            <input type="number" id="demand-qty1" placeholder="Contoh: 1000" value="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="demand-qty2">Jumlah Akhir (Q2):</label>
+                            <input type="number" id="demand-qty2" placeholder="Contoh: 800" value="80">
+                        </div>
+                        <button onclick="drawDemandElasticityChart()">Buat Kurva & Hitung Elastisitas</button>
+                    </div>
+                    <div id="elasticity-demand-result">
+                        <!-- Hasil elastisitas permintaan akan muncul di sini -->
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="demandElasticityChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Kurva Elastisitas Penawaran</h2>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="supply-price1">Harga Awal (P1):</label>
+                            <input type="number" id="supply-price1" placeholder="Contoh: 50000" value="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="supply-price2">Harga Akhir (P2):</label>
+                            <input type="number" id="supply-price2" placeholder="Contoh: 55000" value="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="supply-qty1">Jumlah Awal (Q1):</label>
+                            <input type="number" id="supply-qty1" placeholder="Contoh: 1200" value="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="supply-qty2">Jumlah Akhir (Q2):</label>
+                            <input type="number" id="supply-qty2" placeholder="Contoh: 1400" value="80">
+                        </div>
+                        <button onclick="drawSupplyElasticityChart()">Buat Kurva & Hitung Elastisitas</button>
+                    </div>
+                    <div id="elasticity-supply-result">
+                        <!-- Hasil elastisitas penawaran akan muncul di sini -->
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="supplyElasticityChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 4: Elastisitas Permintaan -->
+        <div id="tab4" class="tab-content">
+            <div class="card">
+                <h2>Kalkulator Elastisitas Permintaan</h2>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label>Persentase Perubahan Harga (%ΔP):</label>
+                            <input type="number" id="deltaHarga" placeholder="-15" step="any" value="-10">
+                        </div>
+                        <div class="form-group">
+                            <label>Persentase Perubahan Permintaan (%ΔQ):</label>
+                            <input type="number" id="deltaPermintaan" placeholder="25" step="any" value="20">
+                        </div>
+                        <button onclick="hitungElastisitas()">Hitung Elastisitas</button>
+                        <button onclick="analisisPendapatan()">Analisis Dampak Pendapatan</button>
+                    </div>
+                    <div class="result">
+                        <h3 id="hasil"></h3>
+                        <h4 id="strategi"></h4>
+                        <div id="pendapatan-analysis"></div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartElastisitas"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 5: Kebijakan Pemerintah -->
+        <div id="tab5" class="tab-content">
+            <div class="card">
+                <h2>Analisis Dampak Kebijakan Pemerintah</h2>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="policy-demand">Fungsi Permintaan (Qd):</label>
+                            <input type="text" id="policy-demand" placeholder="Contoh: 150-5*P" value="50-2*P">
+                        </div>
+                        <div class="form-group">
+                            <label for="policy-supply">Fungsi Penawaran (Qs):</label>
+                            <input type="text" id="policy-supply" placeholder="Contoh: 30+3*P" value="-10+3*P">
+                        </div>
+                        <div class="form-group">
+                            <label for="policy-type">Jenis Kebijakan:</label>
+                            <select id="policy-type">
+                                <option value="pajak">Pajak per Unit</option>
+                                <option value="subsidi">Subsidi per Unit</option>
+                                <option value="harga-min">Harga Minimum</option>
+                                <option value="harga-max">Harga Maksimum</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="policy-amount">Jumlah (Rp):</label>
+                            <input type="number" id="policy-amount" value="5">
+                        </div>
+                        <button onclick="analisisKebijakan()">Analisis Dampak Kebijakan</button>
+                        <button onclick="resetKebijakan()">Reset</button>
+                    </div>
+                    <div id="policy-result">
+                        <!-- Hasil analisis kebijakan akan muncul di sini -->
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="policyChart"></canvas>
+                </div>
+            </div>
         </div>
     </div>
 
-    <footer>
-        <div class="container">
-            &copy; 2025 Sistem Absensi Digital – XI.5 & XI.7
-        </div>
-    </footer>
+    <div class="tooltip" id="chartTooltip"></div>
 
     <script>
-        // 🔑 GANTI DENGAN URL WEB APP ANDA!
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz3qKY3uzii7N6-6EFrDKQKonvOTAaN5Dzlob4p0A2kPBxAA7Jc3oCCPQUSTl2AvcRUtw/exec";
-
-        let selectedClass = 'XI.5';
-
-        document.addEventListener('DOMContentLoaded', () => {
-            setupClassSelection();
-            setupStatusSelection();
-            setupFormValidation();
-            setupSubmitButton();
-        });
-
-        function setupClassSelection() {
-            document.querySelectorAll('.class-option').forEach(opt => {
-                opt.addEventListener('click', () => {
-                    document.querySelectorAll('.class-option').forEach(o => o.classList.remove('selected'));
-                    opt.classList.add('selected');
-                    selectedClass = opt.getAttribute('data-kelas');
-                    validateForm();
-                });
-            });
+        // Variabel global untuk menyimpan chart
+        let demandSupplyChart, equilibriumChart, demandElasticityChart, supplyElasticityChart, myChart, policyChart;
+        let equilibriumPrice, equilibriumQuantity;
+        
+        // Fungsi untuk mengubah tab
+        function openTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const tabButtons = document.querySelectorAll('.tab');
+            tabButtons.forEach(button => button.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
         }
-
-        function setupStatusSelection() {
-            document.querySelectorAll('.status-option').forEach(opt => {
-                opt.addEventListener('click', () => {
-                    document.querySelectorAll('.status-option').forEach(o => o.classList.remove('selected'));
-                    opt.classList.add('selected');
-                    validateForm();
-                });
-            });
+        
+        // ==================== TAB 1: Permintaan dan Penawaran ====================
+        
+        // Fungsi untuk menghitung elastisitas harga (metode midpoint)
+        function hitungElastisitasHarga(Q1, Q2, P1, P2) {
+            const deltaQ = Q2 - Q1;
+            const deltaP = P2 - P1;
+            const rataQ = (Q1 + Q2)/2;
+            const rataP = (P1 + P2)/2;
+            return (deltaQ/rataQ)/(deltaP/rataP);
         }
-
-        function setupFormValidation() {
-            document.getElementById('input-nis').addEventListener('input', validateForm);
-        }
-
-        function validateForm() {
-            const nis = document.getElementById('input-nis').value.trim();
-            const statusSelected = !!document.querySelector('.status-option.selected');
-            const submitBtn = document.getElementById('submit-absensi');
-            const isValidNIS = nis.length === 10 && /^\d+$/.test(nis);
-            submitBtn.disabled = !(isValidNIS && statusSelected);
-        }
-
-        function setupSubmitButton() {
-            document.getElementById('submit-absensi').addEventListener('click', submitAbsensi);
-        }
-
-        async function submitAbsensi() {
-            const nis = document.getElementById('input-nis').value.trim();
-            const nama = document.getElementById('input-nama').value.trim() || "Nama tidak diisi";
-            const statusEl = document.querySelector('.status-option.selected');
-            const keterangan = document.getElementById('keterangan').value.trim();
-
-            if (!statusEl) return;
-
-            const status = statusEl.getAttribute('data-status');
-
-            const btn = document.getElementById('submit-absensi');
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
-            btn.disabled = true;
-
-            try {
-                const response = await fetch(WEB_APP_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ nis, nama, kelas: selectedClass, status, keterangan })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    showNotification(`✅ ${result.message}<br>NIS: ${nis}`, 'success');
-                    // Reset form
-                    document.getElementById('input-nis').value = '';
-                    document.getElementById('input-nama').value = '';
-                    document.getElementById('keterangan').value = '';
-                    document.querySelectorAll('.status-option').forEach(o => o.classList.remove('selected'));
-                    validateForm();
-                } else {
-                    showNotification(`❌ ${result.error}`, 'error');
+        
+        // Fungsi untuk mencari titik keseimbangan
+        function cariKeseimbangan(quantity, demand, supply) {
+            for (let i = 0; i < quantity.length; i++) {
+                if (Math.abs(demand[i] - supply[i]) < 0.5) {
+                    return {
+                        price: demand[i],
+                        quantity: quantity[i]
+                    };
                 }
-            } catch (err) {
-                console.error(err);
-                showNotification('❌ Gagal mengirim. Periksa koneksi internet.', 'error');
-            } finally {
-                btn.innerHTML = originalText;
-                btn.disabled = false;
+            }
+            return null;
+        }
+        
+        // Fungsi untuk menghitung surplus (metode trapesium)
+        function hitungSurplus(quantity, demand, supply, equilibrium) {
+            if (!equilibrium) return { consumerSurplus: 0, producerSurplus: 0 };
+            
+            let consumerSurplus = 0;
+            let producerSurplus = 0;
+            
+            // Hitung consumer surplus (area di bawah kurva permintaan, di atas harga keseimbangan)
+            for (let i = 0; i < quantity.length-1; i++) {
+                if (quantity[i+1] <= equilibrium.quantity) {
+                    const base = quantity[i+1] - quantity[i];
+                    const height1 = demand[i] - equilibrium.price;
+                    const height2 = demand[i+1] - equilibrium.price;
+                    consumerSurplus += 0.5 * base * (height1 + height2);
+                }
+            }
+            
+            // Hitung producer surplus (area di atas kurva penawaran, di bawah harga keseimbangan)
+            for (let i = 0; i < quantity.length-1; i++) {
+                if (quantity[i+1] <= equilibrium.quantity) {
+                    const base = quantity[i+1] - quantity[i];
+                    const height1 = equilibrium.price - supply[i];
+                    const height2 = equilibrium.price - supply[i+1];
+                    producerSurplus += 0.5 * base * (height1 + height2);
+                }
+            }
+            
+            return { 
+                consumerSurplus: consumerSurplus.toFixed(2), 
+                producerSurplus: producerSurplus.toFixed(2),
+                totalSurplus: (consumerSurplus + producerSurplus).toFixed(2)
+            };
+        }
+        
+        // Fungsi untuk update chart permintaan dan penawaran
+        function updateChart() {
+            const quantity = document.getElementById('quantity').value.split(',').map(Number);
+            const demand = document.getElementById('demand').value.split(',').map(Number);
+            const supply = document.getElementById('supply').value.split(',').map(Number);
+            
+            // Validasi input
+            if (quantity.length !== demand.length || quantity.length !== supply.length) {
+                alert("Jumlah data untuk quantity, demand, dan supply harus sama!");
+                return;
+            }
+            
+            if (quantity.length < 2) {
+                alert("Masukkan minimal 2 data point untuk membuat grafik!");
+                return;
+            }
+            
+            // Perhitungan keseimbangan pasar
+            const equilibrium = cariKeseimbangan(quantity, demand, supply);
+            let equilibriumInfo = '';
+            
+            if (equilibrium) {
+                equilibriumInfo = `<div class="result">
+                    <h4>Informasi Keseimbangan Pasar</h4>
+                    <p><strong>Titik Keseimbangan:</strong> Q = ${equilibrium.quantity}, P = ${equilibrium.price}</p>`;
+                
+                // Hitung elastisitas di sekitar titik keseimbangan
+                const idx = quantity.indexOf(equilibrium.quantity);
+                if (idx > 0 && idx < quantity.length-1) {
+                    const elastisitasD = hitungElastisitasHarga(
+                        quantity[idx-1], quantity[idx+1], 
+                        demand[idx-1], demand[idx+1]
+                    );
+                    const elastisitasS = hitungElastisitasHarga(
+                        quantity[idx-1], quantity[idx+1], 
+                        supply[idx-1], supply[idx+1]
+                    );
+                    
+                    equilibriumInfo += `<p><strong>Elastisitas Permintaan:</strong> ${elastisitasD.toFixed(2)} (${klasifikasiElastisitas(elastisitasD)})</p>
+                    <p><strong>Elastisitas Penawaran:</strong> ${elastisitasS.toFixed(2)} (${klasifikasiElastisitas(elastisitasS)})</p>`;
+                }
+                
+                // Hitung surplus
+                const surplus = hitungSurplus(quantity, demand, supply, equilibrium);
+                equilibriumInfo += `<p><strong>Surplus Konsumen:</strong> ${surplus.consumerSurplus}</p>
+                <p><strong>Surplus Produsen:</strong> ${surplus.producerSurplus}</p>
+                <p><strong>Total Surplus:</strong> ${surplus.totalSurplus}</p>`;
+            } else {
+                equilibriumInfo = '<div class="result"><p>Tidak ditemukan titik keseimbangan dalam data yang dimasukkan.</p></div>';
+            }
+            
+            // Update informasi keseimbangan
+            document.getElementById('equilibrium-info').innerHTML = equilibriumInfo;
+            
+            // Buat atau update chart
+            const ctx = document.getElementById('demandSupplyChart').getContext('2d');
+            
+            if (demandSupplyChart) {
+                demandSupplyChart.destroy();
+            }
+            
+            demandSupplyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: quantity,
+                    datasets: [
+                        {
+                            label: 'Permintaan (Demand)',
+                            data: demand,
+                            borderColor: 'blue',
+                            backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Penawaran (Supply)',
+                            data: supply,
+                            borderColor: 'red',
+                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Kurva Permintaan dan Penawaran'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Kuantitas (Q)'
+                            },
+                            min: Math.min(...quantity),
+                            max: Math.max(...quantity)
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Harga (P)'
+                            },
+                            min: Math.min(...demand.concat(supply)) - 5,
+                            max: Math.max(...demand.concat(supply)) + 5
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Fungsi untuk menghitung elastisitas di Tab 1
+        function hitungElastisitasTab1() {
+            const quantity = document.getElementById('quantity').value.split(',').map(Number);
+            const demand = document.getElementById('demand').value.split(',').map(Number);
+            const supply = document.getElementById('supply').value.split(',').map(Number);
+            
+            if (quantity.length < 2) {
+                alert("Masukkan minimal 2 data point untuk menghitung elastisitas!");
+                return;
+            }
+            
+            // Hitung elastisitas permintaan antara titik pertama dan terakhir
+            const elastisitasD = hitungElastisitasHarga(
+                quantity[0], quantity[quantity.length-1],
+                demand[0], demand[demand.length-1]
+            );
+            
+            // Hitung elastisitas penawaran antara titik pertama dan terakhir
+            const elastisitasS = hitungElastisitasHarga(
+                quantity[0], quantity[quantity.length-1],
+                supply[0], supply[supply.length-1]
+            );
+            
+            const result = `<div class="result">
+                <h4>Hasil Perhitungan Elastisitas</h4>
+                <p><strong>Elastisitas Permintaan:</strong> ${elastisitasD.toFixed(2)} (${klasifikasiElastisitas(elastisitasD)})</p>
+                <p><strong>Elastisitas Penawaran:</strong> ${elastisitasS.toFixed(2)} (${klasifikasiElastisitas(elastisitasS)})</p>
+                <p><em>Catatan: Perhitungan menggunakan metode midpoint antara titik pertama dan terakhir.</em></p>
+            </div>`;
+            
+            document.getElementById('equilibrium-info').innerHTML = result;
+        }
+        
+        // Fungsi untuk menghitung surplus di Tab 1
+        function hitungSurplusTab1() {
+            const quantity = document.getElementById('quantity').value.split(',').map(Number);
+            const demand = document.getElementById('demand').value.split(',').map(Number);
+            const supply = document.getElementById('supply').value.split(',').map(Number);
+            
+            const equilibrium = cariKeseimbangan(quantity, demand, supply);
+            
+            if (!equilibrium) {
+                alert("Tidak ditemukan titik keseimbangan. Tidak dapat menghitung surplus.");
+                return;
+            }
+            
+            const surplus = hitungSurplus(quantity, demand, supply, equilibrium);
+            
+            const result = `<div class="result">
+                <h4>Hasil Perhitungan Surplus</h4>
+                <p><strong>Surplus Konsumen:</strong> ${surplus.consumerSurplus}</p>
+                <p><strong>Surplus Produsen:</strong> ${surplus.producerSurplus}</p>
+                <p><strong>Total Surplus:</strong> ${surplus.totalSurplus}</p>
+                <p><em>Catatan: Perhitungan menggunakan metode trapesium.</em></p>
+            </div>`;
+            
+            document.getElementById('equilibrium-info').innerHTML = result;
+        }
+        
+        // ==================== TAB 2: Keseimbangan Pasar ====================
+        
+        // Fungsi untuk menggambar grafik keseimbangan pasar
+        function drawEquilibriumChart() {
+            const QdString = document.getElementById('eq-demand').value;
+            const QsString = document.getElementById('eq-supply').value;
+            
+            if (!QdString || !QsString) {
+                alert("Masukkan fungsi permintaan dan penawaran!");
+                return;
+            }
+            
+            try {
+                // Definisikan fungsi permintaan dan penawaran
+                const Qd = (P) => {
+                    try {
+                        return eval(QdString.replace(/P/g, P));
+                    } catch (e) {
+                        throw new Error("Fungsi permintaan tidak valid");
+                    }
+                };
+                
+                const Qs = (P) => {
+                    try {
+                        return eval(QsString.replace(/P/g, P));
+                    } catch (e) {
+                        throw new Error("Fungsi penawaran tidak valid");
+                    }
+                };
+                
+                // Cari titik keseimbangan
+                let equilibriumFound = false;
+                for (let P = 0; P <= 100; P += 0.01) {
+                    if (Math.abs(Qd(P) - Qs(P)) < 0.01) {
+                        equilibriumPrice = P;
+                        equilibriumQuantity = Qd(P);
+                        equilibriumFound = true;
+                        break;
+                    }
+                }
+                
+                if (!equilibriumFound) {
+                    document.getElementById('equilibrium-result').innerHTML = 
+                        '<div class="result"><p>Tidak ditemukan titik keseimbangan dalam rentang harga 0-100.</p></div>';
+                    return;
+                }
+                
+                // Hitung elastisitas di titik keseimbangan
+                const delta = 0.01;
+                const dQd_dP = (Qd(equilibriumPrice + delta) - Qd(equilibriumPrice - delta))/(2*delta);
+                const dQs_dP = (Qs(equilibriumPrice + delta) - Qs(equilibriumPrice - delta))/(2*delta);
+                
+                const elastisitasD = (dQd_dP * equilibriumPrice/equilibriumQuantity).toFixed(2);
+                const elastisitasS = (dQs_dP * equilibriumPrice/equilibriumQuantity).toFixed(2);
+                
+                // Tampilkan hasil
+                document.getElementById('equilibrium-result').innerHTML = 
+                    `<div class="result">
+                        <h4>Hasil Perhitungan Keseimbangan</h4>
+                        <p><strong>Harga Keseimbangan (P):</strong> ${equilibriumPrice.toFixed(2)}</p>
+                        <p><strong>Jumlah Keseimbangan (Q):</strong> ${equilibriumQuantity.toFixed(2)}</p>
+                        <p><strong>Elastisitas Permintaan:</strong> ${elastisitasD} (${klasifikasiElastisitas(elastisitasD)})</p>
+                        <p><strong>Elastisitas Penawaran:</strong> ${elastisitasS} (${klasifikasiElastisitas(elastisitasS)})</p>
+                    </div>`;
+                
+                // Buat data untuk grafik
+                const prices = [];
+                const demandPoints = [];
+                const supplyPoints = [];
+                
+                for (let P = 0; P <= equilibriumPrice * 2; P += equilibriumPrice/10) {
+                    prices.push(P);
+                    demandPoints.push(Qd(P));
+                    supplyPoints.push(Qs(P));
+                }
+                
+                // Buat atau update chart
+                const ctx = document.getElementById('equilibriumChart').getContext('2d');
+                
+                if (equilibriumChart) {
+                    equilibriumChart.destroy();
+                }
+                
+                equilibriumChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: prices.map(p => p.toFixed(1)),
+                        datasets: [
+                            {
+                                label: 'Permintaan (Qd)',
+                                data: demandPoints,
+                                borderColor: 'blue',
+                                backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Penawaran (Qs)',
+                                data: supplyPoints,
+                                borderColor: 'red',
+                                backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Keseimbangan',
+                                data: [{x: equilibriumQuantity, y: equilibriumPrice}],
+                                pointBackgroundColor: 'green',
+                                pointRadius: 6,
+                                showLine: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Keseimbangan Pasar'
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Kuantitas (Q)'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Harga (P)'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+            } catch (error) {
+                document.getElementById('equilibrium-result').innerHTML = 
+                    `<div class="result" style="border-left-color:red;">
+                        <p>Error: ${error.message}</p>
+                    </div>`;
             }
         }
-
-        function showNotification(message, type = 'success') {
-            const notif = document.getElementById('notification');
-            document.getElementById('notification-message').innerHTML = message;
-            notif.className = `notification ${type} show`;
-            setTimeout(() => notif.classList.remove('show'), 4000);
+        
+        // Fungsi untuk menghitung elastisitas di Tab 2
+        function hitungElastisitasTab2() {
+            if (!equilibriumPrice || !equilibriumQuantity) {
+                alert("Harap hitung keseimbangan pasar terlebih dahulu!");
+                return;
+            }
+            
+            const QdString = document.getElementById('eq-demand').value;
+            const QsString = document.getElementById('eq-supply').value;
+            
+            try {
+                const Qd = (P) => eval(QdString.replace(/P/g, P));
+                const Qs = (P) => eval(QsString.replace(/P/g, P));
+                
+                const delta = 0.01;
+                const dQd_dP = (Qd(equilibriumPrice + delta) - Qd(equilibriumPrice - delta))/(2*delta);
+                const dQs_dP = (Qs(equilibriumPrice + delta) - Qs(equilibriumPrice - delta))/(2*delta);
+                
+                const elastisitasD = (dQd_dP * equilibriumPrice/equilibriumQuantity).toFixed(2);
+                const elastisitasS = (dQs_dP * equilibriumPrice/equilibriumQuantity).toFixed(2);
+                
+                const result = `<div class="result">
+                    <h4>Elastisitas di Titik Keseimbangan</h4>
+                    <p><strong>Elastisitas Permintaan:</strong> ${elastisitasD} (${klasifikasiElastisitas(elastisitasD)})</p>
+                    <p><strong>Elastisitas Penawaran:</strong> ${elastisitasS} (${klasifikasiElastisitas(elastisitasS)})</p>
+                    <p><em>Catatan: Perhitungan menggunakan derivatif numerik di titik keseimbangan.</em></p>
+                </div>`;
+                
+                document.getElementById('equilibrium-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('equilibrium-result').innerHTML = 
+                    `<div class="result" style="border-left-color:red;">
+                        <p>Error: ${error.message}</p>
+                    </div>`;
+            }
         }
+        
+        // Fungsi untuk menghitung surplus di Tab 2
+        function hitungSurplusTab2() {
+            if (!equilibriumPrice || !equilibriumQuantity) {
+                alert("Harap hitung keseimbangan pasar terlebih dahulu!");
+                return;
+            }
+            
+            const QdString = document.getElementById('eq-demand').value;
+            
+            try {
+                const Qd = (P) => eval(QdString.replace(/P/g, P));
+                
+                // Hitung surplus konsumen (area di bawah kurva permintaan, di atas harga keseimbangan)
+                let consumerSurplus = 0;
+                const steps = 100;
+                const maxP = equilibriumPrice * 2; // Harga ketika Qd = 0
+                
+                for (let i = 0; i < steps; i++) {
+                    const P1 = equilibriumPrice + (i * (maxP - equilibriumPrice)/steps);
+                    const P2 = equilibriumPrice + ((i+1) * (maxP - equilibriumPrice)/steps);
+                    const Q1 = Qd(P1);
+                    const Q2 = Qd(P2);
+                    
+                    if (Q1 > 0 && Q2 > 0) {
+                        consumerSurplus += 0.5 * (P1 - equilibriumPrice + P2 - equilibriumPrice) * (Q1 - Q2);
+                    }
+                }
+                
+                // Hitung surplus produsen (area di atas kurva penawaran, di bawah harga keseimbangan)
+                // Untuk fungsi penawaran linier sederhana, surplus produsen = 0.5 * P * Q
+                let producerSurplus = 0;
+                const QsString = document.getElementById('eq-supply').value;
+                const Qs = (P) => eval(QsString.replace(/P/g, P));
+                
+                const minP = equilibriumPrice / 2; // Asumsi harga minimum
+                
+                for (let i = 0; i < steps; i++) {
+                    const P1 = minP + (i * (equilibriumPrice - minP)/steps);
+                    const P2 = minP + ((i+1) * (equilibriumPrice - minP)/steps);
+                    const Q1 = Qs(P1);
+                    const Q2 = Qs(P2);
+                    
+                    producerSurplus += 0.5 * (equilibriumPrice - P1 + equilibriumPrice - P2) * (Q2 - Q1);
+                }
+                
+                const result = `<div class="result">
+                    <h4>Hasil Perhitungan Surplus</h4>
+                    <p><strong>Surplus Konsumen:</strong> ${consumerSurplus.toFixed(2)}</p>
+                    <p><strong>Surplus Produsen:</strong> ${producerSurplus.toFixed(2)}</p>
+                    <p><strong>Total Surplus:</strong> ${(consumerSurplus + producerSurplus).toFixed(2)}</p>
+                    <p><em>Catatan: Perhitungan menggunakan metode integrasi numerik.</em></p>
+                </div>`;
+                
+                document.getElementById('equilibrium-result').innerHTML = result;
+                
+            } catch (error) {
+                document.getElementById('equilibrium-result').innerHTML = 
+                    `<div class="result" style="border-left-color:red;">
+                        <p>Error: ${error.message}</p>
+                    </div>`;
+            }
+        }
+        
+        // ==================== TAB 3: Elastisitas ====================
+        
+        // Fungsi untuk menggambar grafik elastisitas permintaan
+        function drawDemandElasticityChart() {
+            const P1 = parseFloat(document.getElementById('demand-price1').value);
+            const P2 = parseFloat(document.getElementById('demand-price2').value);
+            const Q1 = parseFloat(document.getElementById('demand-qty1').value);
+            const Q2 = parseFloat(document.getElementById('demand-qty2').value);
+            
+            if (isNaN(P1) || isNaN(P2) || isNaN(Q1) || isNaN(Q2)) {
+                alert("Masukkan semua nilai yang valid!");
+                return;
+            }
+            
+            if (P1 === P2) {
+                alert("Harga awal dan akhir tidak boleh sama!");
+                return;
+            }
+            
+            // Hitung elastisitas
+            const elastisitas = hitungElastisitasHarga(Q1, Q2, P1, P2);
+            const klasifikasi = klasifikasiElastisitas(elastisitas);
+            
+            // Tampilkan hasil
+            document.getElementById('elasticity-demand-result').innerHTML = 
+                `<div class="result">
+                    <h4>Hasil Perhitungan Elastisitas Permintaan</h4>
+                    <p><strong>Koefisien Elastisitas:</strong> ${elastisitas.toFixed(2)}</p>
+                    <p><strong>Klasifikasi:</strong> ${klasifikasi}</p>
+                    <p><strong>Metode:</strong> Midpoint Elasticity</p>
+                    <p>Ketika harga naik dari ${P1} ke ${P2} (${(((P2-P1)/P1)*100).toFixed(1)}%), 
+                    kuantitas turun dari ${Q1} ke ${Q2} (${(((Q2-Q1)/Q1)*100).toFixed(1)}%).</p>
+                </div>`;
+            
+            // Buat grafik
+            const ctx = document.getElementById('demandElasticityChart').getContext('2d');
+            
+            if (demandElasticityChart) {
+                demandElasticityChart.destroy();
+            }
+            
+            demandElasticityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [Q1, Q2],
+                    datasets: [{
+                        label: 'Kurva Permintaan',
+                        data: [P1, P2],
+                        borderColor: 'purple',
+                        backgroundColor: 'rgba(128, 0, 128, 0.1)',
+                        borderWidth: 2,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Kurva Permintaan'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Harga: ${context.parsed.y}, Kuantitas: ${context.label}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Kuantitas (Q)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Harga (P)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Fungsi untuk menggambar grafik elastisitas penawaran
+        function drawSupplyElasticityChart() {
+            const P1 = parseFloat(document.getElementById('supply-price1').value);
+            const P2 = parseFloat(document.getElementById('supply-price2').value);
+            const Q1 = parseFloat(document.getElementById('supply-qty1').value);
+            const Q2 = parseFloat(document.getElementById('supply-qty2').value);
+            
+            if (isNaN(P1) || isNaN(P2) || isNaN(Q1) || isNaN(Q2)) {
+                alert("Masukkan semua nilai yang valid!");
+                return;
+            }
+            
+            if (P1 === P2) {
+                alert("Harga awal dan akhir tidak boleh sama!");
+                return;
+            }
+            
+            // Hitung elastisitas
+            const elastisitas = hitungElastisitasHarga(Q1, Q2, P1, P2);
+            const klasifikasi = klasifikasiElastisitas(elastisitas);
+            
+            // Tampilkan hasil
+            document.getElementById('elasticity-supply-result').innerHTML = 
+                `<div class="result">
+                    <h4>Hasil Perhitungan Elastisitas Penawaran</h4>
+                    <p><strong>Koefisien Elastisitas:</strong> ${elastisitas.toFixed(2)}</p>
+                    <p><strong>Klasifikasi:</strong> ${klasifikasi}</p>
+                    <p><strong>Metode:</strong> Midpoint Elasticity</p>
+                    <p>Ketika harga naik dari ${P1} ke ${P2} (${(((P2-P1)/P1)*100).toFixed(1)}%), 
+                    kuantitas naik dari ${Q1} ke ${Q2} (${(((Q2-Q1)/Q1)*100).toFixed(1)}%).</p>
+                </div>`;
+            
+            // Buat grafik
+            const ctx = document.getElementById('supplyElasticityChart').getContext('2d');
+            
+            if (supplyElasticityChart) {
+                supplyElasticityChart.destroy();
+            }
+            
+            supplyElasticityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [Q1, Q2],
+                    datasets: [{
+                        label: 'Kurva Penawaran',
+                        data: [P1, P2],
+                        borderColor: 'green',
+                        backgroundColor: 'rgba(0, 128, 0, 0.1)',
+                        borderWidth: 2,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Kurva Penawaran'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Harga: ${context.parsed.y}, Kuantitas: ${context.label}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Kuantitas (Q)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Harga (P)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // ==================== TAB 4: Elastisitas Permintaan ====================
+        
+        // Fungsi untuk mengklasifikasikan elastisitas
+        function klasifikasiElastisitas(koefisien) {
+            const absKoef = Math.abs(koefisien);
+            if (absKoef === 0) return 'Sama sekali inelastis';
+            if (absKoef < 1) return 'Inelastis';
+            if (absKoef === 1) return 'Elastisitas unitary';
+            if (absKoef < 2) return 'Elastis';
+            return 'Sangat elastis';
+        }
+        
+        // Fungsi untuk menghitung elastisitas permintaan
+        function hitungElastisitas() {
+            let deltaHarga = parseFloat(document.getElementById("deltaHarga").value);
+            let deltaPermintaan = parseFloat(document.getElementById("deltaPermintaan").value);
+            
+            if (isNaN(deltaHarga) || isNaN(deltaPermintaan)) {
+                alert("Masukkan angka yang valid!");
+                return;
+            }
+            
+            if (deltaHarga === 0) {
+                alert("Perubahan harga tidak boleh 0%!");
+                return;
+            }
+            
+            const elastisitas = (deltaPermintaan / deltaHarga).toFixed(2);
+            const klasifikasi = klasifikasiElastisitas(elastisitas);
+            
+            document.getElementById("hasil").innerText = `Elastisitas Permintaan: ${elastisitas} (${klasifikasi})`;
+            
+            let strategi = "";
+            if (Math.abs(elastisitas) > 1) {
+                strategi = "Permintaan bersifat elastis (|Ed| > 1). Perubahan harga menyebabkan perubahan yang lebih besar pada kuantitas permintaan.";
+            } else if (Math.abs(elastisitas) < 1) {
+                strategi = "Permintaan bersifat inelastis (|Ed| < 1). Perubahan harga menyebabkan perubahan yang lebih kecil pada kuantitas permintaan.";
+            } else {
+                strategi = "Permintaan unitary (|Ed| = 1). Perubahan harga menyebabkan perubahan proporsional pada kuantitas permintaan.";
+            }
+            
+            document.getElementById("strategi").innerText = strategi;
+            
+            // Perbarui grafik
+            updateElastisitasChart(deltaHarga, deltaPermintaan);
+        }
+        
+        // Fungsi untuk analisis dampak pendapatan
+        function analisisPendapatan() {
+            let deltaHarga = parseFloat(document.getElementById("deltaHarga").value);
+            let deltaPermintaan = parseFloat(document.getElementById("deltaPermintaan").value);
+            
+            if (isNaN(deltaHarga) || isNaN(deltaPermintaan)) {
+                alert("Harap hitung elastisitas terlebih dahulu!");
+                return;
+            }
+            
+            const elastisitas = deltaPermintaan / deltaHarga;
+            let analisis = "";
+            
+            if (deltaHarga > 0) { // Harga naik
+                if (Math.abs(elastisitas) > 1) {
+                    analisis = "Ketika harga naik, permintaan turun lebih besar (elastis). Pendapatan total akan turun.";
+                } else if (Math.abs(elastisitas) < 1) {
+                    analisis = "Ketika harga naik, permintaan turun lebih kecil (inelastis). Pendapatan total akan naik.";
+                } else {
+                    analisis = "Ketika harga naik, permintaan turun proporsional (unitary). Pendapatan total tetap.";
+                }
+            } else { // Harga turun
+                if (Math.abs(elastisitas) > 1) {
+                    analisis = "Ketika harga turun, permintaan naik lebih besar (elastis). Pendapatan total akan naik.";
+                } else if (Math.abs(elastisitas) < 1) {
+                    analisis = "Ketika harga turun, permintaan naik lebih kecil (inelastis). Pendapatan total akan turun.";
+                } else {
+                    analisis = "Ketika harga turun, permintaan naik proporsional (unitary). Pendapatan total tetap.";
+                }
+            }
+            
+            document.getElementById("pendapatan-analysis").innerHTML = 
+                `<p><strong>Analisis Dampak Pendapatan:</strong> ${analisis}</p>`;
+        }
+        
+        // Fungsi untuk update grafik elastisitas permintaan
+        function updateElastisitasChart(deltaHarga, deltaPermintaan) {
+            let ctx = document.getElementById("chartElastisitas").getContext("2d");
+            
+            if (myChart) {
+                myChart.destroy();
+            }
+            
+            myChart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: ["Sebelum", "Sesudah"],
+                    datasets: [
+                        {
+                            label: "Harga (%)",
+                            data: [100, 100 + deltaHarga],
+                            borderColor: "red",
+                            backgroundColor: "rgba(255, 0, 0, 0.1)",
+                            borderWidth: 2,
+                            fill: false
+                        },
+                        {
+                            label: "Permintaan (%)",
+                            data: [100, 100 + deltaPermintaan],
+                            borderColor: "blue",
+                            backgroundColor: "rgba(0, 0, 255, 0.1)",
+                            borderWidth: 2,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Perubahan Harga dan Permintaan'
+                        }
+                    },
+                    scales: { 
+                        y: { 
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Persentase Perubahan (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // ==================== TAB 5: Kebijakan Pemerintah ====================
+        
+        // Fungsi untuk menganalisis dampak kebijakan pemerintah
+        function analisisKebijakan() {
+            const QdString = document.getElementById('policy-demand').value;
+            const QsString = document.getElementById('policy-supply').value;
+            const policyType = document.getElementById('policy-type').value;
+            const policyAmount = parseFloat(document.getElementById('policy-amount').value);
+            
+            if (!QdString || !QsString || isNaN(policyAmount)) {
+                alert("Masukkan semua data yang valid!");
+                return;
+            }
+            
+            try {
+                const Qd = (P) => eval(QdString.replace(/P/g, P));
+                const Qs = (P) => eval(QsString.replace(/P/g, P));
+                
+                // Cari keseimbangan awal
+                let eqPrice, eqQuantity;
+                for (let P = 0; P <= 100; P += 0.01) {
+                    if (Math.abs(Qd(P) - Qs(P)) < 0.01) {
+                        eqPrice = P;
+                        eqQuantity = Qd(P);
+                        break;
+                    }
+                }
+                
+                if (!eqPrice || !eqQuantity) {
+                    document.getElementById('policy-result').innerHTML = 
+                        '<div class="result"><p>Tidak ditemukan titik keseimbangan awal.</p></div>';
+                    return;
+                }
+                
+                let newPrice, newQuantity, producerPrice, consumerPrice;
+                let analysis = "";
+                
+                switch (policyType) {
+                    case 'pajak':
+                        // Pajak menggeser kurva penawaran ke kiri
+                        // Harga yang diterima produsen = harga pasar - pajak
+                        const QsPajak = (P) => Qs(P - policyAmount);
+                        
+                        for (let P = 0; P <= 100; P += 0.01) {
+                            if (Math.abs(Qd(P) - QsPajak(P)) < 0.01) {
+                                newPrice = P;
+                                newQuantity = Qd(P);
+                                break;
+                            }
+                        }
+                        
+                        producerPrice = newPrice - policyAmount;
+                        consumerPrice = newPrice;
+                        
+                        analysis = `<p><strong>Dampak Pajak:</strong></p>
+                            <p>- Harga pasar naik dari ${eqPrice.toFixed(2)} ke ${newPrice.toFixed(2)}</p>
+                            <p>- Kuantitas turun dari ${eqQuantity.toFixed(2)} ke ${newQuantity.toFixed(2)}</p>
+                            <p>- Harga yang diterima produsen: ${producerPrice.toFixed(2)}</p>
+                            <p>- Beban pajak konsumen: ${(newPrice - eqPrice).toFixed(2)}</p>
+                            <p>- Beban pajak produsen: ${(eqPrice - producerPrice).toFixed(2)}</p>
+                            <p>- Penerimaan pajak pemerintah: ${(policyAmount * newQuantity).toFixed(2)}</p>`;
+                        break;
+                        
+                    case 'subsidi':
+                        // Subsidi menggeser kurva penawaran ke kanan
+                        // Harga yang diterima produsen = harga pasar + subsidi
+                        const QsSubsidi = (P) => Qs(P + policyAmount);
+                        
+                        for (let P = 0; P <= 100; P += 0.01) {
+                            if (Math.abs(Qd(P) - QsSubsidi(P)) < 0.01) {
+                                newPrice = P;
+                                newQuantity = Qd(P);
+                                break;
+                            }
+                        }
+                        
+                        producerPrice = newPrice + policyAmount;
+                        consumerPrice = newPrice;
+                        
+                        analysis = `<p><strong>Dampak Subsidi:</strong></p>
+                            <p>- Harga pasar turun dari ${eqPrice.toFixed(2)} ke ${newPrice.toFixed(2)}</p>
+                            <p>- Kuantitas naik dari ${eqQuantity.toFixed(2)} ke ${newQuantity.toFixed(2)}</p>
+                            <p>- Harga yang diterima produsen: ${producerPrice.toFixed(2)}</p>
+                            <p>- Manfaat subsidi konsumen: ${(eqPrice - newPrice).toFixed(2)}</p>
+                            <p>- Manfaat subsidi produsen: ${(producerPrice - eqPrice).toFixed(2)}</p>
+                            <p>- Biaya subsidi pemerintah: ${(policyAmount * newQuantity).toFixed(2)}</p>`;
+                        break;
+                        
+                    case 'harga-min':
+                        // Harga minimum harus di atas harga keseimbangan
+                        if (policyAmount <= eqPrice) {
+                            alert("Harga minimum harus lebih tinggi dari harga keseimbangan!");
+                            return;
+                        }
+                        
+                        newPrice = policyAmount;
+                        newQuantity = Math.min(Qd(newPrice), Qs(newPrice));
+                        
+                        analysis = `<p><strong>Dampak Harga Minimum:</strong></p>
+                            <p>- Harga ditetapkan pada ${newPrice.toFixed(2)} (di atas harga keseimbangan ${eqPrice.toFixed(2)})</p>
+                            <p>- Kuantitas yang ditransaksikan: ${newQuantity.toFixed(2)}</p>
+                            <p>- Kelebihan penawaran: ${(Qs(newPrice) - Qd(newPrice)).toFixed(2)} unit</p>`;
+                        break;
+                        
+                    case 'harga-max':
+                        // Harga maksimum harus di bawah harga keseimbangan
+                        if (policyAmount >= eqPrice) {
+                            alert("Harga maksimum harus lebih rendah dari harga keseimbangan!");
+                            return;
+                        }
+                        
+                        newPrice = policyAmount;
+                        newQuantity = Math.min(Qd(newPrice), Qs(newPrice));
+                        
+                        analysis = `<p><strong>Dampak Harga Maksimum:</strong></p>
+                            <p>- Harga ditetapkan pada ${newPrice.toFixed(2)} (di bawah harga keseimbangan ${eqPrice.toFixed(2)})</p>
+                            <p>- Kuantitas yang ditransaksikan: ${newQuantity.toFixed(2)}</p>
+                            <p>- Kekurangan penawaran: ${(Qd(newPrice) - Qs(newPrice)).toFixed(2)} unit</p>`;
+                        break;
+                }
+                
+                // Tampilkan hasil analisis
+                document.getElementById('policy-result').innerHTML = 
+                    `<div class="result">
+                        <h4>Hasil Analisis Kebijakan</h4>
+                        <p><strong>Keseimbangan Awal:</strong> P = ${eqPrice.toFixed(2)}, Q = ${eqQuantity.toFixed(2)}</p>
+                        ${analysis}
+                    </div>`;
+                
+                // Buat grafik
+                drawPolicyChart(Qd, Qs, eqPrice, eqQuantity, policyType, policyAmount, newPrice, newQuantity);
+                
+            } catch (error) {
+                document.getElementById('policy-result').innerHTML = 
+                    `<div class="result" style="border-left-color:red;">
+                        <p>Error: ${error.message}</p>
+                    </div>`;
+            }
+        }
+        
+        // Fungsi untuk menggambar grafik kebijakan pemerintah
+        function drawPolicyChart(Qd, Qs, eqPrice, eqQuantity, policyType, policyAmount, newPrice, newQuantity) {
+            const ctx = document.getElementById('policyChart').getContext('2d');
+            
+            if (policyChart) {
+                policyChart.destroy();
+            }
+            
+            // Buat data untuk grafik
+            const prices = [];
+            const demandPoints = [];
+            const supplyPoints = [];
+            const newSupplyPoints = [];
+            
+            for (let P = 0; P <= eqPrice * 2; P += eqPrice/10) {
+                prices.push(P);
+                demandPoints.push(Qd(P));
+                supplyPoints.push(Qs(P));
+                
+                if (policyType === 'pajak') {
+                    newSupplyPoints.push(Qs(P - policyAmount));
+                } else if (policyType === 'subsidi') {
+                    newSupplyPoints.push(Qs(P + policyAmount));
+                } else {
+                    newSupplyPoints.push(Qs(P));
+                }
+            }
+            
+            // Konfigurasi dataset
+            const datasets = [
+                {
+                    label: 'Permintaan (Qd)',
+                    data: demandPoints,
+                    borderColor: 'blue',
+                    backgroundColor: 'rgba(0, 0, 255, 0.1)',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.1
+                },
+                {
+                    label: 'Penawaran Awal (Qs)',
+                    data: supplyPoints,
+                    borderColor: 'red',
+                    backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.1,
+                    borderDash: [5, 5]
+                }
+            ];
+            
+            // Tambahkan kurva penawaran baru untuk pajak/subsidi
+            if (policyType === 'pajak' || policyType === 'subsidi') {
+                datasets.push({
+                    label: policyType === 'pajak' ? 'Penawaran + Pajak' : 'Penawaran + Subsidi',
+                    data: newSupplyPoints,
+                    borderColor: 'green',
+                    backgroundColor: 'rgba(0, 255, 0, 0.1)',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.1
+                });
+            }
+            
+            // Tambahkan titik keseimbangan
+            datasets.push({
+                label: 'Keseimbangan Awal',
+                data: [{x: eqQuantity, y: eqPrice}],
+                pointBackgroundColor: 'orange',
+                pointRadius: 6,
+                showLine: false
+            });
+            
+            // Tambahkan titik keseimbangan baru untuk pajak/subsidi
+            if (policyType === 'pajak' || policyType === 'subsidi') {
+                datasets.push({
+                    label: 'Keseimbangan Baru',
+                    data: [{x: newQuantity, y: newPrice}],
+                    pointBackgroundColor: 'purple',
+                    pointRadius: 6,
+                    showLine: false
+                });
+            }
+            
+            // Tambahkan garis harga minimum/maksimum
+            if (policyType === 'harga-min' || policyType === 'harga-max') {
+                datasets.push({
+                    label: policyType === 'harga-min' ? 'Harga Minimum' : 'Harga Maksimum',
+                    data: prices.map(p => ({x: Qd(newPrice), y: newPrice})),
+                    borderColor: 'black',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    fill: false
+                });
+            }
+            
+            policyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: prices.map(p => p.toFixed(1)),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Dampak Kebijakan Pemerintah'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Kuantitas (Q)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Harga (P)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Fungsi untuk reset input kebijakan
+        function resetKebijakan() {
+            document.getElementById('policy-demand').value = '50-2*P';
+            document.getElementById('policy-supply').value = '-10+3*P';
+            document.getElementById('policy-type').value = 'pajak';
+            document.getElementById('policy-amount').value = '5';
+            document.getElementById('policy-result').innerHTML = '';
+            
+            if (policyChart) {
+                policyChart.destroy();
+                policyChart = null;
+            }
+        }
+        
+        // Inisialisasi awal
+        document.addEventListener('DOMContentLoaded', function() {
+            // Isi nilai default
+            document.getElementById('eq-demand').value = '50-2*P';
+            document.getElementById('eq-supply').value = '-10+3*P';
+            document.getElementById('policy-demand').value = '50-2*P';
+            document.getElementById('policy-supply').value = '-10+3*P';
+            
+            // Buat grafik awal untuk Tab 1
+            updateChart();
+        });
     </script>
 </body>
 </html>
